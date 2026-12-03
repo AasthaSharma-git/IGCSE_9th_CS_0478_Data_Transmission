@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IGCSE CS 0478 · Ch 2 Data Transmission Flashcards</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fb;--sf:#fff;--tx:#14213d;--mu:#5b6478;--ac:#1f6feb;--rv:#d9480f;--ok:#2b8a3e;--bd:#d8deea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--sf:#1a2133;--tx:#e8ecf5;--mu:#9aa5bd;--ac:#6ea8ff;--rv:#ff8a50;--ok:#6fcf86;--bd:#2c3652}}
+:root[data-theme="dark"]{--bg:#0f1420;--sf:#1a2133;--tx:#e8ecf5;--mu:#9aa5bd;--ac:#6ea8ff;--rv:#ff8a50;--ok:#6fcf86;--bd:#2c3652}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.2rem;margin:0 0 2px}.sub{color:var(--mu);font-size:.85rem;margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+select,button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);cursor:pointer}
+button:hover,select:hover{border-color:var(--ac)}
+.stats{display:flex;justify-content:space-between;color:var(--mu);font-size:.85rem;margin-bottom:6px}
+.prog{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;background:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--bd);border-left:6px solid var(--ac);border-radius:16px;padding:20px;min-height:290px;cursor:pointer;position:relative}
+.card.r{border-left-color:var(--rv)}.card.g{border-left-color:var(--ok)}
+.tag{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.q{font-size:1.15rem;font-weight:600}.side{font-size:.75rem;color:var(--ac);font-weight:700;margin-bottom:6px}
+.a ul{margin:0;padding-left:20px}.a li{margin:4px 0}.hint{color:var(--mu);font-size:.85rem;margin-top:18px}
+.mk{position:absolute;right:14px;bottom:12px;font-size:.8rem;font-weight:700}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row button{flex:1;min-width:90px}
+.rv{border-color:var(--rv);color:var(--rv)}.rv.on{background:var(--rv);color:#fff}
+.gt{border-color:var(--ok);color:var(--ok)}.gt.on{background:var(--ok);color:#fff}
+.foot{color:var(--mu);font-size:.78rem;margin-top:14px}mark{background:rgba(255,200,0,.35);color:inherit;font-weight:700;border-radius:3px;padding:0 2px}.lg{font-size:.78rem;color:var(--mu);margin-top:14px}
+</style></head><body><main>
+<h1>Chapter 2 · Data Transmission</h1>
+<div class="sub">Cambridge IGCSE Computer Science 0478 · exam-style flashcards</div>
+<div class="bar">
+<select id="t" aria-label="Topic"></select>
+<select id="m" aria-label="Show"><option value="all">All cards</option><option value="r">Revisit only</option><option value="u">Unmarked only</option></select>
+<button id="sh">Shuffle</button><button id="rs">Clear marks</button>
+</div>
+<div class="stats"><span id="pos"></span><span id="cnt"></span></div>
+<div class="prog"><i id="pg"></i></div>
+<div class="card" id="cd" tabindex="0"></div>
+<div class="row"><button id="pv">← Prev</button><button id="fl">Flip</button><button id="nx">Next →</button></div>
+<div class="row"><button class="rv" id="br">⚑ Revisit (R)</button><button class="gt" id="bg">✓ Got it (G)</button></div>
+<div class="foot">Keys: ← → move, Space flips, R marks revisit, G marks got it. Marks save in this browser only, so use the same device each lesson.</div>
+</main>
+<script>
+// [topic, marks, question, answer lines separated by ;;]
+const C=[
+["Packets",1,"State the three parts of a data packet.","Header;;Payload;;Trailer"],
+["Packets",3,"Give three items of data stored in a packet header.","Destination (IP) address;;Sender’s (source) address;;Packet number / sequence number (for reordering);;Total number of packets (textbook)"],
+["Packets",2,"Describe the payload and the trailer of a packet.","Payload = the actual data being sent in that packet;;Trailer = marks the end of the packet;;and holds error-checking data (e.g. checksum / CRC)"],
+["Packets",4,"Explain how a file is sent across a network using packet switching.","File is split into packets;;Each packet gets a header (destination address, packet number);;Packets may take different routes, chosen by routers;;Packets can arrive out of order, so receiver reorders them using packet numbers;;Missing or corrupt packets are re-sent"],
+["Packets",3,"Explain the role of a router in packet switching.","Reads the destination IP address in the packet header;;Uses a routing table to decide the best (fastest / shortest) route;;Forwards the packet towards its destination;;Checks / updates the hop count (time to live) and discards the packet when it expires;;Careful: ‘router decides the path’ alone does not get the forwarding mark"],
+["Packets",2,"Give two advantages of packet switching.","Another route is used if a line is busy or broken;;Many users share the same channels / bandwidth efficiently;;Can give a high transmission rate"],
+["Packets",2,"Give two disadvantages of packet switching.","Packets can be lost and must be re-sent;;Delay at the destination while packets are reordered;;Unsuitable for real-time use (e.g. video calls)"],
+["Packets",2,"What are encapsulation and decapsulation?","Encapsulation: each layer adds its own header data as the packet leaves the source, like a box inside a box;;Decapsulation: each layer at the destination removes what its matching layer added"],
+["Serial/Parallel",2,"Describe serial data transmission.","Bits are sent one at a time;;One after another down a single wire (in sequence)"],
+["Serial/Parallel",2,"Describe parallel data transmission.","Several bits (e.g. a whole byte) sent at once;;Each bit has its own wire, so 8 wires send 8 bits at the same time"],
+["Serial/Parallel",2,"Give two advantages of serial over parallel transmission.","Less interference / fewer errors;;No skew, so bits stay in order;;Reliable over longer distances;;Cheaper (one wire)"],
+["Serial/Parallel",3,"Data is sent 30 km. Explain why serial is more suitable than parallel.","Answer the scenario, not the definition;;Over long distance parallel bits suffer skew (arrive out of sync);;Parallel wires cause interference between wires, so more errors;;Serial is cheaper to install over distance"],
+["Serial/Parallel",1,"Give one advantage of parallel over serial.","Faster, because many bits are sent at the same time"],
+["Serial/Parallel",2,"What is skew? State when it is a problem.","Bits sent together arrive at different times / out of order;;Caused by differences in wire resistance or length;;A delayed bit may be counted in the next byte;;Worse over long distances"],
+["Serial/Parallel",2,"Give one application of serial and one of parallel transmission.","Serial: USB devices, computer to computer;;Parallel: inside a computer (processor to I/O ports), older printers and scanners (short distance)"],
+["Duplex",2,"Describe simplex data transmission and give an example.","Data flows in one direction only;;Example: keyboard to computer, TV / radio broadcast"],
+["Duplex",2,"Describe half-duplex data transmission and give an example.","Data flows in both directions;;but only one direction at a time;;Example: walkie-talkie"],
+["Duplex",2,"Describe full-duplex data transmission and give an example.","Data flows in both directions;;at the same time;;Example: video call, broadband connection"],
+["Duplex",3,"Describe serial half-duplex transmission.","Bits sent one at a time down a single wire;;Data can travel in both directions;;but not at the same time"],
+["Duplex",2,"State one advantage and one disadvantage of full-duplex.","Advantage: faster than simplex and half-duplex, no delay waiting for the line;;Disadvantage: more complex, and channel capacity is split between the two directions"],
+["Duplex",2,"State a disadvantage of simplex and of half-duplex.","Simplex: data cannot be sent back to the sender (no acknowledgement);;Half-duplex: cannot send both ways at once, so there is a delay"],
+["Synchronisation",2,"Describe synchronous transmission.","Bits are sent in frames timed by a clock built into sender and receiver;;Regular timing, no gaps between characters;;Higher rate, but errors may affect many bits"],
+["Synchronisation",3,"Describe asynchronous transmission and give one disadvantage.","Characters sent one at a time at irregular intervals;;Start and stop bits mark the start and end of each character;;Disadvantage: the extra control bits add overhead, so it is slower"],
+["USB",3,"State the type of transmission used by USB and how many wires a USB cable has.","Serial;;Four wires: two for power and earth (0 V), two for data transmission"],
+["USB",3,"Give three benefits of connecting a phone to a laptop with USB.","Standard connector, so it works with any computer;;Device is detected automatically and the driver installed;;Powers or charges the device;;Fast transfer speeds;;Error checking, so reliable;;Small, cheap, many ports and hubs;;USB-C is reversible"],
+["USB",2,"Give two drawbacks of the USB interface.","Cable length is limited;;Slower than some technologies (e.g. gigabit Ethernet);;Host to peripheral only, not peer-to-peer;;No broadcasting"],
+["Errors",2,"Give two causes of errors during data transmission.","Interference / noise on the channel;;Packet loss or gain in packet switching;;Skew in parallel transmission"],
+["Errors",2,"Distinguish a single-bit error from a burst error.","Single-bit: one bit flips (0→1 or 1→0), more common in parallel;;Burst: two or more bits change, not necessarily next to each other, more common in serial"],
+["Errors",2,"Describe how an echo check works. Give one weakness.","Receiver sends the data back to the sender;;Sender compares with the original; if different, the data is re-sent;;Weakness: cannot tell if the error happened on the way there or the way back, and it is inefficient (data sent twice)"],
+["Parity",4,"Describe how a parity check detects an error.","Sender and receiver agree odd or even parity;;Sender counts the 1s in each byte and adds a parity bit to make the total even (or odd);;Receiver recounts the 1s in each byte received;;If the parity is wrong, an error is reported / data re-sent"],
+["Parity",2,"7-bit values 1101001 and 0110111 use even parity. Give the parity bit for each.","1101001 has four 1s, parity bit 0;;0110111 has five 1s, parity bit 1;;Count the 1s, then make the total even"],
+["Parity",2,"A byte received with odd parity is 10110101. Is it correct?","Count the 1s: five;;Five is odd, so it passes (no error detected);;Always check which parity has been agreed"],
+["Parity",2,"Give two limitations of a simple parity check.","If two bits change the parity stays correct, so the error is missed;;It cannot show which bit is wrong, so it cannot correct the error"],
+["Parity",3,"Explain how a parity block (2D) check improves on a simple parity check.","Parity bits are added for every row and every column;;A wrong row and a wrong column intersect at the faulty bit;;So the error can be located and corrected"],
+["Checks",3,"Describe how a checksum is used to detect errors.","Sender calculates a value from the block of data using an agreed algorithm;;The checksum is sent with the data;;Receiver recalculates it from the data received and compares;;If different, an error is reported and re-sent"],
+["Checks",2,"Describe a cyclic redundancy check (CRC).","A type of checksum calculated on a block of data and attached to it;;Recalculated at the destination and compared; a mismatch means an error"],
+["Checks",3,"Explain what a check digit is and what errors it detects.","Extra digit calculated from the other digits of a code (barcode, ISBN);;Recalculated when the code is entered and compared;;Detects wrong digit, transposed digits, missing or extra digits;;Used for data entry errors, not for transmission"],
+["Checks",3,"Tick: checksum, check digit or parity check? (a) calculated from a whole block (b) one extra bit per byte (c) last digit of a barcode","(a) Checksum;;(b) Parity check;;(c) Check digit"],
+["Checks",4,"ISBN-13 starts 978030640615. Calculate the check digit.","Sum of odd-position digits: 9+8+3+6+0+1 = 27;;Even-position digits: 7+0+0+4+6+5 = 22, ×3 = 66;;Total 93, remainder after ÷10 is 3;;10 − 3 = 7, so the check digit is 7"],
+["Checks",4,"EAN-8: digits 1234568. Calculate the check digit.","Digits 1st, 3rd, 5th, 7th: 1+3+5+8 = 17, ×3 = 51;;Add 2nd, 4th, 6th: 2+4+6 = 12, total 63;;63 ÷ 10 remainder 3;;10 − 3 = 7 (if remainder is 0 the check digit is 0)"],
+["ARQ",4,"Explain how ARQ using positive acknowledgement works.","Receiver checks the received data for errors (e.g. CRC);;Sends a positive acknowledgement if the data is error-free;;Sender waits for a timeout;;If no acknowledgement arrives before the timeout, the data is re-sent;;Repeats until acknowledged or a set number of retries is reached"],["ARQ",4,"Explain how ARQ using negative acknowledgement works.","Receiver checks the received data for errors;;If there is an error it sends a negative acknowledgement;;Sender re-transmits the data when it receives it;;If no negative acknowledgement arrives before the timeout, successful receipt is assumed"],
+["ARQ",4,"A system uses a parity block check together with ARQ. Describe how they work together.","Parity block check is done on the received data;;If a row / column parity mismatches, an error is detected;;Destination sends a negative acknowledgement (or none);;Source re-sends the data after the timeout"],
+["Validation",2,"Distinguish between validation and verification.","Validation: checks data is reasonable / acceptable to the program (it may still be wrong);;Verification: checks data was copied correctly from one medium to another"],
+["Validation",5,"Name five validation checks and give an example of each.","Range: mark 0 to 20;;Type: Age must be numeric;;Length: ID must be 8 characters;;Presence: field cannot be blank;;Format: DD/MM/YYYY;;(also limit, character, consistency, check digit, spell)"],
+["Validation",2,"A user types age 71 instead of 17 and the range check (0–120) accepts it. Explain why.","Validation only checks the data is sensible, not that it is correct;;71 is within the range, so only verification (double entry or proofreading) could catch it"],
+["Validation",2,"Describe two methods of data verification.","Double entry: data typed twice and the two versions compared;;Proofreading: operator compares the typed data with the original source;;Both are time-consuming"],
+["Encryption",3,"Define encryption, plaintext and ciphertext.","Encryption: converting data into a form unreadable without the key;;Plaintext: the original readable data;;Ciphertext: the scrambled result"],
+["Encryption",3,"Explain how encryption protects data.","It does not stop interception;;Intercepted ciphertext is meaningless without the key;;Only a receiver with the right key can decrypt it"],
+["Encryption",2,"Describe symmetric encryption and its main weakness.","The same key is used to encrypt and decrypt the data;;Weakness: the key must be shared first, and could be intercepted"],["Encryption",2,"Encrypt HELLO by shifting each letter 3 places right. Why is this weak?","KHOOR;;Only 25 possible shifts, so it is easy to break by trying them all (a longer key / more complex algorithm is more secure)"],
+["Encryption",4,"Describe asymmetric encryption.","Uses a pair of keys: public and private;;Public key is shared and used to encrypt;;Only the matching private key decrypts;;The private key is never shared"],
+["Encryption",2,"A bank uses 32-bit symmetric encryption. Explain how to improve security.","Use a longer key (e.g. 256-bit);;A longer key means far more possible keys, so brute force takes much longer"],
+["Encryption",1,"Give a real-life use of asymmetric encryption.","HTTPS (secure websites);;Digital signatures"]
+];
+const $=id=>document.getElementById(id);let M={};
+try{M=JSON.parse(localStorage.getItem("c2m")||"{}")}catch(e){M={}}
+const save=()=>{try{localStorage.setItem("c2m",JSON.stringify(M))}catch(e){}};
+let deck=[],pos=0,fl=false,shuf=false;
+const tops=[...new Set(C.map(c=>c[0]))];
+$("t").innerHTML="<option value='all'>All topics ("+C.length+")</option>"+tops.map(t=>"<option>"+t+"</option>").join("");
+function build(){const t=$("t").value,m=$("m").value;
+deck=C.map((_,i)=>i).filter(i=>(t=="all"||C[i][0]==t)&&(m=="all"||(m=="r"&&M[i]=="r")||(m=="u"&&!M[i])));
+if(shuf)deck.sort(()=>Math.random()-.5);pos=0;fl=false;render()}
+function render(){const cd=$("cd"),nr=Object.values(M).filter(v=>v=="r").length,ng=Object.values(M).filter(v=>v=="g").length;
+$("cnt").textContent="Revisit "+nr+" · Got it "+ng+" · of "+C.length;
+if(!deck.length){cd.className="card";cd.innerHTML="<div class='q'>No cards here yet.</div><div class='hint'>Change the filter or mark some cards.</div>";$("pos").textContent="0 / 0";$("pg").style.width="0";return}
+const i=deck[pos],c=C[i];cd.className="card "+(M[i]||"");
+$("pos").textContent="Card "+(pos+1)+" / "+deck.length;$("pg").style.width=((pos+1)/deck.length*100)+"%";
+const mk=M[i]=="r"?"⚑ REVISIT":M[i]=="g"?"✓ GOT IT":"";
+cd.innerHTML="<div class='tag'><span>"+c[0]+"</span><span>["+c[1]+" mark"+(c[1]>1?"s":"")+"]</span></div>"+(fl?"<div class='side'>MARK SCHEME STYLE ANSWER</div><div class='a'><ul>"+c[3].split(";;").map(x=>"<li>"+hl(x)+"</li>").join("")+"</ul></div>":"<div class='q'>"+c[2]+"</div><div class='hint'>Say or write your answer, then tap to flip.</div>")+"<div class='mk'>"+mk+"</div>";
+$("br").classList.toggle("on",M[i]=="r");$("bg").classList.toggle("on",M[i]=="g")}
+const KW=/\b(not at the same time|at the same time|one at a time|both directions|one direction|destination (?:IP )?address|source address|packet number|routing table|hop count|time to live|TTL|header|trailer|payload|router|forwards?|skew\w*|interference|cross ?talk|start bit|stop bit|clock|parity bit|checksum|recalculates?|compares?|positive acknowledgement|negative acknowledgement|acknowledgement|time-?out|re-?sent|re-?transmit\w*|public key|private key|same key|secret key|encrypt\w*|decrypt\w*|plaintext|plain text|ciphertext|cipher ?text|cypher)\b/gi;const hl=s=>s;const go=d=>{if(!deck.length)return;pos=(pos+d+deck.length)%deck.length;fl=false;render()};
+const mark=v=>{if(!deck.length)return;const i=deck[pos];if(M[i]==v)delete M[i];else M[i]=v;save();render()};
+$("cd").onclick=()=>{fl=!fl;render()};$("fl").onclick=()=>{fl=!fl;render()};
+$("pv").onclick=()=>go(-1);$("nx").onclick=()=>go(1);
+$("br").onclick=()=>mark("r");$("bg").onclick=()=>mark("g");
+$("t").onchange=build;$("m").onchange=build;
+$("sh").onclick=()=>{shuf=!shuf;$("sh").style.borderColor=shuf?"var(--ac)":"";build()};
+$("rs").onclick=()=>{if(confirm("Clear all revisit / got-it marks?")){M={};save();build()}};
+document.onkeydown=e=>{if(e.target.tagName=="SELECT")return;if(e.key=="ArrowRight")go(1);else if(e.key=="ArrowLeft")go(-1);else if(e.key==" "){e.preventDefault();fl=!fl;render()}else if(e.key=="r"||e.key=="R")mark("r");else if(e.key=="g"||e.key=="G")mark("g")};
+build();
+</script></body></html>
